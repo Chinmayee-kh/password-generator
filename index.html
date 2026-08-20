@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fbb3d7, #fb68a5);
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #ff66b7;
+        }
+        .options {
+            margin-bottom: 25px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            background: #f5f5f5;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .option:hover {
+            background: #eeeeee;
+        }
+        .option input {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        .option label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        .generate-button {
+            width: 100%;
+            padding: 14px;
+            background: #fb68a5;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .generate-button:hover {
+            background: #fb68a5;
+        }
+        .reset-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    background: #fb68a5;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.reset-button:hover {
+    background: #dddddd;
+}
+        .error {
+            background: #ffdff9;
+            color: #ff69c8;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        .results h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .password {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f5f5f5;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+        }
+        .password-text {
+            font-family: monospace;
+            font-size: 16px;
+            word-break: break-all;
+            margin-right: 10px;
+        }
+        .copy-button {
+            padding: 8px 12px;
+            background: #fb68a5;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .copy-button:hover {
+            background: #fb68a5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Password Generator</h1>
+        <p class="subtitle">
+            Create your own passwords
+        </p>
+        <div class="input-group">
+            <label for="length">
+                Password Length
+            </label>
+
+            <input
+                type="number"
+                id="length"
+                min="1"
+                value="12"
+            >
+        </div>
+        <div class="input-group">
+            <label for="amount">
+                How many passwords do you want?
+            </label>
+            <input
+                type="number"
+                id="amount"
+                min="1"
+                value="1"
+            >
+        </div>
+        <div class="options">
+            <label>
+                What should your password contain?
+            </label>
+<div class="option">
+  <input
+      type="checkbox"
+      id="lowercase"
+      checked
+  >
+  <label for="lowercase">
+      Lowercase letters (a-z)
+  </label>
+</div>
+            <div class="option">
+                <input
+                    type="checkbox"
+                    id="uppercase"
+                >
+                <label for="uppercase">
+                    Uppercase letters (A-Z)
+                </label>
+            </div>
+            <div class="option">
+                <input
+                    type="checkbox"
+                    id="numbers"
+                >
+                <label for="numbers">
+                    Numbers (0-9)
+                </label>
+            </div>
+           <!-- SYMBOLS -->
+
+<div class="option">
+
+  <input
+      type="checkbox"
+      id="symbols"
+      onchange="toggleCustomSymbols()"
+  >
+
+  <label for="symbols">
+      Include Symbols
+  </label>
+
+</div>
+<div
+  id="customSymbolsBox"
+  style="display: none; margin-bottom: 15px;"
+>
+  <label for="customSymbols">
+      Enter your custom symbols
+  </label>
+  <input
+      type="text"
+      id="customSymbols"
+      placeholder="Example: !@#$%"
+      style="
+          width: 100%;
+          padding: 12px;
+          border: 2px solid #ddd;
+          border-radius: 10px;
+          font-size: 16px;
+      "
+  >
+  <p
+      style="
+          font-size: 13px;
+          color: #777;
+          margin-top: 6px;
+      "
+  >
+      Leave this empty to use the default symbols.
+  </p>
+</div>
+        </div>
+        <button
+            class="generate-button"
+            onclick="generatePasswords()"
+        >
+            Generate Password
+        </button>
+        <button
+    type="button"
+    class="reset-button"
+    onclick="resetGenerator()"
+>
+    Reset
+</button>
+        <div
+            class="error"
+            id="error"
+        ></div>
+        <div
+            class="results"
+            id="results"
+        >
+            <h2>
+                Your Passwords
+            </h2>
+            <div id="passwordList"></div>
+        </div>
+    </div>
+    <script>
+function generatePasswords() {
+
+let length = Number(
+    document.getElementById("length").value
+);
+
+let amount = Number(
+    document.getElementById("amount").value
+);
+
+let lowercase =
+    document.getElementById("lowercase").checked;
+
+let uppercase =
+    document.getElementById("uppercase").checked;
+
+let numbers =
+    document.getElementById("numbers").checked;
+
+let symbols =
+    document.getElementById("symbols").checked;
+
+
+let customSymbols =
+    document.getElementById("customSymbols").value;
+
+
+let error =
+    document.getElementById("error");
+
+let results =
+    document.getElementById("results");
+
+let passwordList =
+    document.getElementById("passwordList");
+
+passwordList.innerHTML = "";
+
+error.style.display = "none";
+
+
+if (length < 1) {
+
+    error.innerText =
+        "Password length must be at least 1.";
+
+    error.style.display = "block";
+
+    results.style.display = "none";
+
+    return;
+}
+
+
+if (amount < 1) {
+
+    error.innerText =
+        "Please generate at least 1 password.";
+
+    error.style.display = "block";
+
+    results.style.display = "none";
+
+    return;
+}
+
+if (!lowercase &&
+    !uppercase &&
+    !numbers &&
+    !symbols) {
+
+    error.innerText =
+        "Please select at least one option.";
+
+    error.style.display = "block";
+
+    results.style.display = "none";
+
+    return;
+}
+let lowercaseCharacters =
+    "abcdefghijklmnopqrstuvwxyz";
+
+let uppercaseCharacters =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+let numberCharacters =
+    "0123456789";
+
+let symbolCharacters =
+    "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+
+if (symbols && customSymbols.length > 0) {
+
+    symbolCharacters = customSymbols;
+
+}
+
+let selectedTypes = 0;
+
+if (lowercase) {
+    selectedTypes++;
+}
+
+if (uppercase) {
+    selectedTypes++;
+}
+
+if (numbers) {
+    selectedTypes++;
+}
+
+if (symbols) {
+    selectedTypes++;
+}
+
+if (length < selectedTypes) {
+
+    error.innerText =
+        "Password length must be at least " +
+        selectedTypes +
+        " characters.";
+
+    error.style.display = "block";
+
+    results.style.display = "none";
+
+    return;
+}
+
+for (let i = 0; i < amount; i++) {
+
+    let password = "";
+
+    let allCharacters = "";
+
+    if (lowercase) {
+
+        let randomIndex =
+            Math.floor(
+                Math.random() *
+                lowercaseCharacters.length
+            );
+
+        password +=
+            lowercaseCharacters[randomIndex];
+
+        allCharacters +=
+            lowercaseCharacters;
+    }
+
+    if (uppercase) {
+
+        let randomIndex =
+            Math.floor(
+                Math.random() *
+                uppercaseCharacters.length
+            );
+
+        password +=
+            uppercaseCharacters[randomIndex];
+
+        allCharacters +=
+            uppercaseCharacters;
+    }
+
+
+    if (numbers) {
+
+        let randomIndex =
+            Math.floor(
+                Math.random() *
+                numberCharacters.length
+            );
+
+        password +=
+            numberCharacters[randomIndex];
+
+        allCharacters +=
+            numberCharacters;
+    }
+
+    if (symbols) {
+        let randomIndex =
+            Math.floor(
+                Math.random() *
+                symbolCharacters.length
+            );
+
+        password +=
+            symbolCharacters[randomIndex];
+
+        allCharacters +=
+            symbolCharacters;
+    }
+    while (password.length < length) {
+
+        let randomIndex =
+            Math.floor(
+                Math.random() *
+                allCharacters.length
+            );
+        password +=
+            allCharacters[randomIndex];
+    }
+    password =
+        password
+            .split("")
+            .sort(() => Math.random() - 0.5)
+            .join("");
+    let passwordDiv =
+        document.createElement("div");
+    passwordDiv.className =
+        "password";
+    let passwordText =
+        document.createElement("span");
+    passwordText.className =
+        "password-text";
+    passwordText.innerText =
+        password;
+    let copyButton =
+        document.createElement("button");
+    copyButton.className =
+        "copy-button";
+    copyButton.innerText =
+        "Copy";
+    copyButton.onclick = function () {
+        navigator.clipboard.writeText(password);
+        copyButton.innerText =
+            "Copied!";
+        setTimeout(function () {
+
+            copyButton.innerText =
+                "Copy";
+        }, 1500);
+    };
+    passwordDiv.appendChild(
+        passwordText
+    );
+    passwordDiv.appendChild(
+        copyButton
+    );
+    passwordList.appendChild(
+        passwordDiv
+    );
+}
+results.style.display =
+    "block";
+}
+        function toggleCustomSymbols() {
+let symbols =
+    document.getElementById("symbols");
+let customSymbolsBox =
+    document.getElementById("customSymbolsBox");
+if (symbols.checked) {
+    customSymbolsBox.style.display = "block";
+} else {
+    customSymbolsBox.style.display = "none";
+}
+}
+function resetGenerator() {
+document.getElementById("length").value = 12;
+document.getElementById("amount").value = 1;
+document.getElementById("lowercase").checked = false;
+document.getElementById("uppercase").checked = false;
+document.getElementById("numbers").checked = false;
+document.getElementById("symbols").checked = false;
+document.getElementById("customSymbols").value = "";
+document.getElementById("customSymbolsBox").style.display = "none";
+document.getElementById("passwordList").innerHTML = "";
+document.getElementById("results").style.display = "none";
+document.getElementById("error").innerText = "";
+document.getElementById("error").style.display = "none";
+}
+    </script>
+</body>
+</html>
